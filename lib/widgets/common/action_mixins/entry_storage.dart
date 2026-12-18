@@ -68,7 +68,12 @@ mixin EntryStorageMixin on FeedbackMixin, PermissionAwareMixin, SizeAwareMixin, 
           }
           if (multiPageInfo.pageCount > 1) {
             selection.addAll(multiPageInfo.exportEntries);
+          } else {
+            // a single page would otherwise be silently skipped
+            selection.add(targetEntry);
           }
+        } else {
+          selection.add(targetEntry);
         }
       } else {
         selection.add(targetEntry);
