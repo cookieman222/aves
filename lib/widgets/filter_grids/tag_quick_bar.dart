@@ -12,7 +12,10 @@ class TagQuickBar extends StatelessWidget {
 
   final List<String> tags;
 
-  const new({super.key, required this.tags});
+  // when set, the chosen tag is handed over instead of opening a new collection page
+  final void Function(String tag, bool reversed)? onSelected;
+
+  const new({super.key, required this.tags, this.onSelected});
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +65,11 @@ class TagQuickBar extends StatelessWidget {
       ),
     );
     if (reversed == null || !context.mounted) return;
+
+    if (onSelected != null) {
+      onSelected!(tag, reversed);
+      return;
+    }
 
     await Navigator.maybeOf(context)?.push(
       CollectionPage.buildMaterialPageRoute(

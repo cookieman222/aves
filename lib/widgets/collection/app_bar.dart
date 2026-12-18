@@ -5,6 +5,7 @@ import 'package:aves/app_mode.dart';
 import 'package:aves/model/entry/entry.dart';
 import 'package:aves/model/filters/container/dynamic_album.dart';
 import 'package:aves/model/filters/container/set_and.dart';
+import 'package:aves/model/filters/covered/tag.dart';
 import 'package:aves/model/filters/trash.dart';
 import 'package:aves/model/query.dart';
 import 'package:aves/model/selection.dart';
@@ -19,6 +20,7 @@ import 'package:aves/widgets/collection/entry_set_action_delegate.dart';
 import 'package:aves/widgets/collection/filter_bar.dart';
 import 'package:aves/widgets/collection/layout_bar.dart';
 import 'package:aves/widgets/collection/query_bar.dart';
+import 'package:aves/widgets/filter_grids/tag_quick_bar.dart';
 import 'package:aves/widgets/common/action_controls/quick_choosers/move_button.dart';
 import 'package:aves/widgets/common/action_controls/quick_choosers/rate_button.dart';
 import 'package:aves/widgets/common/action_controls/quick_choosers/tag_button.dart';
@@ -107,6 +109,14 @@ class _CollectionAppBarState extends State<CollectionAppBar> with RouteAware, Si
   CollectionSource get source => collection.source;
 
   bool get showFilterBar => collection.visibleFilters.isNotEmpty;
+
+  // on tag pages only: the tags that can still be added to the current search
+  List<String> get quickTags {
+    final tagFilters = collection.filters.whereType<TagFilter>().toList();
+    if (tagFilters.isEmpty) return [];
+    final usedTags = tagFilters.map((filter) => filter.tag).toSet();
+    return source.sortedTags.where((tag) => !usedTags.contains(tag)).toList();
+  }
 
   static const double _mobileActionRowPadding = 4;
 
@@ -259,6 +269,11 @@ class _CollectionAppBarState extends State<CollectionAppBar> with RouteAware, Si
                                   onRemove: onFilterTap,
                                 ),
                               ),
+                            if (canRemoveFilters && quickTags.isNotEmpty)
+                              TagQuickBar(
+                                tags: quickTags,
+                                onSelected: (tag, reversed) => collection.addFilters({TagFilter(tag, reversed: reversed)}),
+                              ),
                             if (layoutBarEnabled) const LayoutBar(),
                             if (queryEnabled)
                               EntryQueryBar(
@@ -286,6 +301,9 @@ class _CollectionAppBarState extends State<CollectionAppBar> with RouteAware, Si
   // `read` context because it can be called outside of Widget `build`
   static bool _showQueryLine(BuildContext context) => context.read<Query?>()?.enabled ?? false;
 
+  // `read` context because it can be called outside of Widget `build`
+  bool canRemoveFiltersInCurrentMode(BuildContext context) => context.read<ValueNotifier<AppMode>>().value != .pickFilteredMediaInternal;
+
   double _getAppBarContentHeight(BuildContext context) {
     final textScaler = MediaQuery.textScalerOf(context);
     double height = textScaler.scale(kToolbarHeight);
@@ -294,6 +312,9 @@ class _CollectionAppBarState extends State<CollectionAppBar> with RouteAware, Si
     }
     if (showFilterBar) {
       height += FilterBar.preferredHeight;
+    }
+    if (canRemoveFiltersInCurrentMode(context) && quickTags.isNotEmpty) {
+      height += TagQuickBar.height;
     }
     if (_showLayoutBar(context)) {
       height += LayoutBar.preferredHeight;
