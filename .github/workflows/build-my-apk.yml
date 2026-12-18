@@ -19,6 +19,8 @@ jobs:
 
       - name: Get the Libre version ready
         run: |
+          # the Libre files lag one Flutter version behind the bundled one, so align them
+          sed -i 's/3\.50\.2/3.50.3/' flavors/pubspec_libre.yaml flavors/pubspec_libre.lock
           scripts/apply_flavor_libre.sh
           ./flutterw gen-l10n
 
