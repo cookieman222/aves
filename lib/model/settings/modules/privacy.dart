@@ -3,6 +3,11 @@ import 'package:aves/model/settings/modules/history.dart';
 import 'package:aves_model/aves_model.dart';
 
 mixin PrivacySettings on SettingsAccess, HistorySettings {
+  // tags whose items are left out of the main collection view only
+  Set<String> get allViewExcludedTags => (getStringList(SettingKeys.allViewExcludedTagsKey) ?? []).toSet();
+
+  set allViewExcludedTags(Set<String> newValue) => set(SettingKeys.allViewExcludedTagsKey, newValue.toList());
+
   Set<CollectionFilter> get hiddenFilters => (getStringList(SettingKeys.hiddenFiltersKey) ?? []).map(CollectionFilter.fromJson).nonNulls.toSet();
 
   set hiddenFilters(Set<CollectionFilter> newValue) => set(SettingKeys.hiddenFiltersKey, newValue.map((filter) => filter.toJsonString()).toList());

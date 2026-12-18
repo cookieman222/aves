@@ -11,6 +11,7 @@ import 'package:aves/model/source/collection_source.dart';
 import 'package:aves/theme/durations.dart';
 import 'package:aves/view/view.dart';
 import 'package:aves/widgets/aves_app.dart';
+import 'package:aves/widgets/filter_grids/tag_quick_bar.dart';
 import 'package:aves/widgets/common/action_controls/togglers/select_all_none.dart';
 import 'package:aves/widgets/common/action_controls/togglers/title_search.dart';
 import 'package:aves/widgets/common/bars/app_bar/app_bar.dart';
@@ -48,6 +49,7 @@ class const FilterGridAppBar<T extends CollectionFilter, CSAD extends ChipSetAct
   required final ValueNotifier<double> appBarHeightNotifier,
   required final ScrollController scrollController,
   required final void Function(BuildContext context, T filter)? onGroupCrumbTap,
+  final List<String> quickTags = const [],
 }) extends StatefulWidget {
   @override
   State<FilterGridAppBar<T, CSAD>> createState() => _FilterGridAppBarState<T, CSAD>();
@@ -112,6 +114,14 @@ class _FilterGridAppBarState<T extends CollectionFilter, CSAD extends ChipSetAct
   }
 
   @override
+  void didUpdateWidget(covariant FilterGridAppBar<T, CSAD> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.quickTags.isEmpty != widget.quickTags.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _updateAppBarHeight());
+    }
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final route = ModalRoute.of(context);
@@ -166,7 +176,8 @@ class _FilterGridAppBarState<T extends CollectionFilter, CSAD extends ChipSetAct
           final useTvLayout = settings.useTvLayout;
           return AvesAppBar(
             contentHeight: _getAppBarContentHeight(context),
-            pinned: context.select<Selection<FilterGridItem<T>>, bool>((selection) => selection.isSelecting),
+            // keep the app bar on screen when it holds the tag bar
+            pinned: context.select<Selection<FilterGridItem<T>>, bool>((selection) => selection.isSelecting) || widget.quickTags.isNotEmpty,
             leading: _buildAppBarLeading(
               hasDrawer: appMode.canNavigate,
               isSelecting: isSelecting,
@@ -223,6 +234,7 @@ class _FilterGridAppBarState<T extends CollectionFilter, CSAD extends ChipSetAct
                     queryNotifier: context.select<Query, ValueNotifier<String>>((query) => query.queryNotifier),
                     focusNode: _queryBarFocusNode,
                   ),
+                if (widget.quickTags.isNotEmpty) TagQuickBar(tags: widget.quickTags),
               ],
             ),
             transitionKey: isSelecting,
@@ -236,7 +248,7 @@ class _FilterGridAppBarState<T extends CollectionFilter, CSAD extends ChipSetAct
 
   static bool _showQueryLine(BuildContext context) => context.read<Query?>()?.enabled ?? false;
 
-  static double _getAppBarContentHeight(BuildContext context) {
+  double _getAppBarContentHeight(BuildContext context) {
     final textScaler = MediaQuery.textScalerOf(context);
     double height = textScaler.scale(kToolbarHeight);
     if (settings.useTvLayout) {
@@ -247,6 +259,9 @@ class _FilterGridAppBarState<T extends CollectionFilter, CSAD extends ChipSetAct
     }
     if (_showQueryLine(context)) {
       height += FilterQueryBar.getPreferredHeight(textScaler);
+    }
+    if (widget.quickTags.isNotEmpty) {
+      height += TagQuickBar.height;
     }
     return height;
   }

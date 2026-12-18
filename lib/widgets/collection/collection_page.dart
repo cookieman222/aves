@@ -237,6 +237,24 @@ class _CollectionPageState extends State<CollectionPage> {
       );
     }
 
+    // shortcut to "Edit tags" while items are selected
+    if (isSelecting && selectedItemCount > 0) {
+      const editTags = EntrySetAction.editTags;
+      final isVisible = actionDelegate.isVisible(
+        editTags,
+        appMode: context.watch<ValueNotifier<AppMode>>().value,
+        isSelecting: isSelecting,
+        isTrash: _collection.filters.contains(TrashFilter.instance),
+      );
+      if (isVisible) {
+        return AvesFab(
+          tooltip: editTags.getText(context),
+          icon: editTags.getIcon(),
+          onPressed: () => actionDelegate.onActionSelected(context, editTags),
+        );
+      }
+    }
+
     return null;
   }
 

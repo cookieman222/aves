@@ -471,6 +471,7 @@ class Settings
           case SettingKeys.collectionBurstPatternsKey:
           case SettingKeys.pinnedFiltersKey:
           case SettingKeys.hiddenFiltersKey:
+          case SettingKeys.allViewExcludedTagsKey:
           case SettingKeys.deactivatedHiddenFiltersKey:
           case SettingKeys.collectionBrowsingQuickActionsKey:
           case SettingKeys.collectionSelectionQuickActionsKey:

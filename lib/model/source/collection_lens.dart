@@ -72,6 +72,13 @@ class CollectionLens with ChangeNotifier {
     _updateLayoutFactors();
     id ??= hashCode;
 
+    _subscriptions.add(
+      settings.updateStream.where((event) => event.key == SettingKeys.allViewExcludedTagsKey).listen((_) {
+        refresh();
+        filterChangeNotifier.notify();
+      }),
+    );
+
     final sourceEvents = source.eventBus;
     if (listenToSource) {
       _subscriptions.add(sourceEvents.on<EntryAddedEvent>().listen((e) => refresh()));
@@ -196,6 +203,7 @@ class CollectionLens with ChangeNotifier {
     final entries = fixedSelection ?? (filters.contains(TrashFilter.instance) ? source.trashedEntries : source.visibleEntries);
     _disposeSyntheticEntries();
     _filteredSortedEntries = List.of(filters.isEmpty ? entries : entries.where((entry) => filters.every((filter) => filter.test(entry))));
+    _applyAllViewExclusion();
 
     if (allowStacks) {
       if (tileLayout == .calendar) {
@@ -205,6 +213,18 @@ class CollectionLens with ChangeNotifier {
         _stackDevelopedRaws();
       }
     }
+  }
+
+  // hide excluded tags from the main view, i.e. when nothing specific was asked for
+  // (no filter, only "filter out" filters, or text being typed in the title bar)
+  void _applyAllViewExclusion() {
+    if (fixedSelection != null || filters.contains(TrashFilter.instance)) return;
+    if (!filters.every((filter) => filter.reversed || (filter is QueryFilter && filter.live))) return;
+
+    final excludedTags = settings.allViewExcludedTags;
+    if (excludedTags.isEmpty) return;
+
+    _filteredSortedEntries.removeWhere((entry) => entry.tags.any(excludedTags.contains));
   }
 
   void _stackByDate() {

@@ -33,6 +33,7 @@ class const FilterNavigationPage<T extends CollectionFilter, CSAD extends ChipSe
   required final Map<ChipSectionKey, List<FilterGridItem<T>>> filterSections,
   final Set<T>? newFilters,
   required final Widget Function() emptyBuilder,
+  final List<String> quickTags = const [],
 }) extends StatefulWidget {
   @override
   State<FilterNavigationPage<T, CSAD>> createState() => _FilterNavigationPageState<T, CSAD>();
@@ -140,6 +141,7 @@ class _FilterNavigationPageState<T extends CollectionFilter, CSAD extends ChipSe
               appBar: FilterGridAppBar<T, CSAD>(
                 source: widget.source,
                 title: widget.title,
+                quickTags: widget.quickTags,
                 actionDelegate: widget.actionDelegate,
                 appBarHeightNotifier: _appBarHeightNotifier,
                 scrollController: scrollController,

@@ -56,6 +56,7 @@ class TagListPage extends StatelessWidget {
                     final gridItems = getGridItems(source, ChipType.values.toSet(), groupUri);
                     return FilterNavigationPage<TagBaseFilter, TagChipSetActionDelegate>(
                       source: source,
+                      quickTags: source.sortedTags,
                       title: context.l10n.tagPageTitle,
                       sortFactor: settings.tagSortFactor,
                       showHeaders: settings.tagSectionFactor != ChipSectionFactor.none,

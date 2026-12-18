@@ -15,6 +15,7 @@ import 'package:aves/widgets/settings/common/tile_leading.dart';
 import 'package:aves/widgets/settings/common/tiles/sub_page.dart';
 import 'package:aves/widgets/settings/common/tiles/switch_list.dart';
 import 'package:aves/widgets/settings/privacy/access_grants_page.dart';
+import 'package:aves/widgets/settings/privacy/all_view_excluded_tags_page.dart';
 import 'package:aves/widgets/settings/privacy/hidden_items_page.dart';
 import 'package:aves/widgets/settings/privacy/permissions/permissions_tile.dart';
 import 'package:aves/widgets/settings/settings_definition.dart';
@@ -40,6 +41,7 @@ class PrivacySection extends SettingsSection {
     return [
       SettingsTilePermissions(),
       SettingsTilePrivacyHiddenItems(),
+      SettingsTileAllViewExcludedTags(),
       if (!settings.useTvLayout) SettingsTilePrivacyStorageAccess(),
       if (!settings.useTvLayout) SettingsTilePrivacyEnableBin(),
       SettingsTilePrivacySaveSearchHistory(),
@@ -163,6 +165,21 @@ class SettingsTilePrivacyHiddenItems extends SettingsTile {
     title: title,
     routeName: HiddenItemsPage.routeName,
     builder: (context) => const HiddenItemsPage(),
+  );
+}
+
+class SettingsTileAllViewExcludedTags extends SettingsTile {
+  @override
+  List<String> get settingKeys => [SettingKeys.allViewExcludedTagsKey];
+
+  @override
+  String title(BuildContext context) => 'Exclude tags from All Collection';
+
+  @override
+  Widget build(BuildContext context) => SettingsSubPageTile(
+    title: title,
+    routeName: AllViewExcludedTagsPage.routeName,
+    builder: (context) => const AllViewExcludedTagsPage(),
   );
 }
 

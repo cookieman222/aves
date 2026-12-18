@@ -109,6 +109,7 @@ class SettingKeys {
   static const tagGroupsKey = 'tag_groups';
   static const pinnedFiltersKey = 'pinned_filters';
   static const hiddenFiltersKey = 'hidden_filters';
+  static const allViewExcludedTagsKey = 'all_view_excluded_tags';
   static const deactivatedHiddenFiltersKey = 'deactivated_hidden_filters';
   static const showTitleQueryPrefixKey = 'show_title_query_';
 
